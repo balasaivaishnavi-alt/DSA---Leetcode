@@ -1,0 +1,28 @@
+class Solution
+{
+    private static final int MOD = 1_000_000_007;
+
+    public int monkeyMove(int n)
+    {
+        long totalWays = modPow(2, n, MOD);
+        return (int) ((totalWays - 2 + MOD) % MOD);
+    }
+
+    private long modPow(long base, long exp, int mod)
+    {
+        long result = 1;
+        long cur = base % mod;
+
+        while (exp > 0)
+        {
+            if ((exp & 1L) == 1L)
+            {
+                result = (result * cur) % mod;
+            }
+            cur = (cur * cur) % mod;
+            exp >>= 1;
+        }
+
+        return result;
+    }
+}
