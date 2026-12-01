@@ -1,0 +1,40 @@
+
+class Solution {
+    public int divide(int dividend, int divisor) {
+
+        // Handle integer overflow
+        if (dividend == Integer.MIN_VALUE && divisor == -1) {
+            return Integer.MAX_VALUE;
+        }
+
+        // Check whether the result is negative
+        boolean isNegative = (dividend < 0) ^ (divisor < 0);
+
+        // Convert integers to long
+        long dvd = Math.abs((long) dividend);
+        long dvs = Math.abs((long) divisor);
+
+        long quotient = 0;
+
+        // Perform division using bit shifting
+        while (dvd >= dvs) {
+            long temp = dvs;
+            long multiple = 1;
+
+            while (dvd >= (temp << 1)) {
+                temp <<= 1;
+                multiple <<= 1;
+            }
+
+            dvd -= temp;
+            quotient += multiple;
+        }
+
+        // Apply the sign
+        if (isNegative) {
+            quotient = -quotient;
+        }
+
+        return (int) quotient;
+    }
+}
