@@ -1,0 +1,78 @@
+class Solution
+{
+    public String countOfAtoms(String formula) 
+    {
+        int n = formula.length();
+        Deque<TreeMap<String, Integer>> stack = new ArrayDeque<>();
+        stack.push(new TreeMap<>());
+
+        int i = 0;
+        while (i < n) 
+        {
+            char c = formula.charAt(i);
+
+            if (c == '(') 
+            {
+                stack.push(new TreeMap<>());
+                i++;
+            } 
+            else if (c == ')') 
+            {
+                i++;
+                int multiplier = parseCount(formula, i);
+                i = nextIndex(formula, i);
+
+                TreeMap<String, Integer> currentMap = stack.pop();
+                TreeMap<String, Integer> parentMap = stack.peek();
+
+                for (var entry : currentMap.entrySet()) {
+                    parentMap.put(
+                        entry.getKey(),
+                        parentMap.getOrDefault(entry.getKey(), 0) + entry.getValue() * multiplier
+                    );
+                }
+            } else {
+                // Parse element name: uppercase letter followed by zero or more lowercase letters
+                int start = i;
+                i++;
+                while (i < n && Character.isLowerCase(formula.charAt(i))) {
+                    i++;
+                }
+                String atom = formula.substring(start, i);
+
+                int count = parseCount(formula, i);
+                i = nextIndex(formula, i);
+
+                TreeMap<String, Integer> topMap = stack.peek();
+                topMap.put(atom, topMap.getOrDefault(atom, 0) + count);
+            }
+        }
+
+        StringBuilder sb = new StringBuilder();
+        for (var entry : stack.peek().entrySet()) {
+            sb.append(entry.getKey());
+            if (entry.getValue() > 1) {
+                sb.append(entry.getValue());
+            }
+        }
+        return sb.toString();
+    }
+
+    private int parseCount(String s, int idx) {
+        int n = s.length();
+        int val = 0;
+        while (idx < n && Character.isDigit(s.charAt(idx))) {
+            val = val * 10 + (s.charAt(idx) - '0');
+            idx++;
+        }
+        return val == 0 ? 1 : val;
+    }
+
+    private int nextIndex(String s, int idx) {
+        int n = s.length();
+        while (idx < n && Character.isDigit(s.charAt(idx))) {
+            idx++;
+        }
+        return idx;
+    }
+}
