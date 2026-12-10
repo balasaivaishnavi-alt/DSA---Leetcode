@@ -1,0 +1,60 @@
+class Solution 
+{
+    public boolean parseBoolExpr(String expression) 
+    {
+        Deque<Character> stack = new ArrayDeque<>();
+
+        for (char c : expression.toCharArray()) 
+        {
+            if (c == ',') 
+            {
+                continue;
+            }
+
+            if (c == ')') 
+            {
+                boolean hasTrue = false;
+                boolean hasFalse = false;
+
+                while (!stack.isEmpty() && stack.peek() != '(') 
+                {
+                    char val = stack.pop();
+                    if (val == 't') 
+                    {
+                        hasTrue = true;
+                    }
+                     else if (val == 'f') 
+                    {
+                        hasFalse = true;
+                    }
+                }
+
+                // Pop '('
+                stack.pop();
+                // Pop operator ('!', '&', or '|')
+                char op = stack.pop();
+
+                char result;
+                if (op == '!') 
+                {
+                    result = hasTrue ? 'f' : 't';
+                } 
+                else if (op == '&') 
+                {
+                    result = hasFalse ? 'f' : 't';
+                } else 
+                { // '|'
+                    result = hasTrue ? 't' : 'f';
+                }
+
+                stack.push(result);
+            } 
+            else 
+            {
+                stack.push(c);
+            }
+        }
+
+        return stack.pop() == 't';
+    }
+}
